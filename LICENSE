@@ -1,0 +1,40 @@
+Historical DeAMX license (preserved from the original implementation)
+
+DeAMX, trc_'s .amx -> .pwn decompiler (2008)
+Updated by iAmir (C) 2018
+
+You may:
+- Use this program free of charge
+- Modify it
+- Redistribute it with your changes, provided you keep
+  the name of the original author (i.e. don't pretend you
+  made it all by yourself) and this licence, and mention
+  that you changed it (plus eventually what changes you made).
+- Use parts of this program in your own scripts, again
+  provided you mention that you used code from DeAMX and
+  name its author.
+
+You are not allowed to:
+- Distribute this program, with or without changes, with the
+  name of the author and/or this licence removed, and/or with
+  the claim that you or someone else than the original author
+  made it, because you didn't.
+- Sell this program or a derivation of it.
+
+Disclaimer:
+The author is in no way responsible for what you do with this
+decompiler. You are not allowed to decompile someone else's
+script and re-release it as your own script, unless explicitely
+approved by the script's author.
+
+Modification notice, 2026:
+This checkout replaces the Lua implementation with a Python 3.10+
+AMX reader, include index, debug reader, intermediate representation,
+source recovery backends, CLI, reports and regression tests. The old
+Lua implementation and runtime binaries have been removed.
+
+The historical no-sale condition is not compatible with the Open Source
+Definition. These terms are preserved, not silently replaced with MIT or
+another license. An OSI-approved release of a derivative requires the
+necessary rights/permission or a separately cleared implementation.
+Third-party includes and compiler distributions retain their own licenses.

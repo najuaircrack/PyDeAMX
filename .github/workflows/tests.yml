@@ -1,0 +1,32 @@
+name: Python checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.10', '3.12', '3.13']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Parser, include, CFG and dataflow tests
+        run: python -m unittest discover -s tests -v
+      - name: Check both entry points
+        run: |
+          python -m amx_decompiler --help
+          python -m amx_decompiler.gui --help
+          python deamx.py --help
+      - name: Build Python package
+        run: python -m pip wheel --no-deps . --wheel-dir dist

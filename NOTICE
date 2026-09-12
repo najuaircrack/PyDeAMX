@@ -1,0 +1,14 @@
+DeAMX originated with trc_ (2008), with updates attributed to iAmir (2018).
+The historical project credited IllidanS4 for anti-decompiler work.
+
+The Python port, recovery pipeline and tests in this checkout are changes
+to that project. The historical license and attribution are retained in
+LICENSE even though the Lua files and bundled Lua runtimes were removed.
+
+The optional local include/ and qawno/ directories are third-party inputs,
+not Python package contents. open.mp includes carry Mozilla Public License
+2.0 notices; other includes may have different terms. Their notices must
+remain with any separately redistributed copies.
+
+AMX inputs and recovered gamemodes are user data. They are excluded from
+the intended repository/package release and are not licensed by this file.

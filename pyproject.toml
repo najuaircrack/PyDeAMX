@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deamx-recovery"
+version = "0.2.0"
+description = "Pure Python open.mp / SA-MP Pawn AMX analysis and recovery"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+deamx = "amx_decompiler.cli:main"
+
+[project.gui-scripts]
+deamx-gui = "amx_decompiler.gui:main"
+
+[tool.setuptools]
+py-modules = ["deamx"]
+
+[tool.setuptools.packages.find]
+include = ["amx_decompiler*"]
