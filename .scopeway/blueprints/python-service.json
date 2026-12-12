@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "id": "python-service",
+  "title": "Typed Python Domain Service",
+  "files": [
+    "amx_decompiler/**/*.py",
+    "tests/**/*.py",
+    "deamx.py"
+  ],
+  "example": ".scopeway/blueprints/examples/python_service.py",
+  "why": "Explicit type annotations, immutable dataclasses, and narrow domain exceptions prevent silent type drift and make Python services straightforward to test and maintain.",
+  "rules": [
+    "Annotate all public function parameters and return types (PEP 484 / PEP 585)",
+    "Validate untrusted inputs at boundaries and raise explicit domain ValueError subclasses",
+    "Use frozen dataclasses for value objects instead of untyped dicts",
+    "Avoid mutable default arguments (use None or field(default_factory=...))"
+  ],
+  "avoid": [
+    "Bare except: clauses that swallow KeyboardInterrupt or unexpected bugs",
+    "Mutable default arguments like def f(items=[])",
+    "Returning heterogeneous dicts instead of typed structures"
+  ],
+  "sources": [
+    {
+      "title": "PEP 484 — Type Hints",
+      "url": "https://peps.python.org/pep-0484/"
+    },
+    {
+      "title": "PEP 8 — Style Guide for Python Code",
+      "url": "https://peps.python.org/pep-0008/"
+    },
+    {
+      "title": "OWASP Input Validation Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+    }
+  ],
+  "author": "agent-scopeway",
+  "updatedAt": "2026-12-12T19:57:41.365Z"
+}

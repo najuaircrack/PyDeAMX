@@ -4,8 +4,6 @@ This is intentionally a distinct fidelity tier from idiomatic source recovery.
 Memory, the original frame and branch structure are explicit; no interpreter
 loop or embedded AMX binary is used in the generated program.
 """
-import json
-import re
 import struct
 import math
 from .analysis import identifier
@@ -205,13 +203,6 @@ class PawnEmitter:
             self.add('#pragma naked', f'stock __d_sctrl_{register}(value)', '{', '    #emit proc',
                      '    #emit load.s.pri value', f'    #emit sctrl {register}', '    #emit retn', '}', '')
         self.add('''stock __d_push(value)
-{
-    __d_stk -= 4;
-    if (__d_stk < __d_hea + 64) return __d_fault(3);
-    __d_write(__d_stk, value);
-    return 1;
-}
-stock __d_push(value)
 {
     __d_stk -= 4;
     if (__d_stk < __d_hea + 64) return __d_fault(3);
@@ -427,7 +418,7 @@ stock __d_fill(address, value, size)
         if op in (91, 92): return [write(x if op == 91 else f'{f} + {x}', '0')]
         if op in (93, 94):
             reg = p if op == 93 else a
-            return [f'{reg} = ({reg} & 0x7F) - ({reg} & 0x80);']
+            return [f'if ({reg} & 0x80) {reg} |= ~0xFF;']
         if 95 <= op <= 104:
             expressions = {95: f'{p} == {a}', 96: f'{p} != {a}', 97: f'__d_uless({p}, {a})',
                            98: f'!__d_uless({a}, {p})', 99: f'__d_uless({a}, {p})', 100: f'!__d_uless({p}, {a})',
@@ -506,7 +497,6 @@ stock __d_fill(address, value, size)
         return name + '(' + ', '.join(rendered) + ')'
 
     def emit(self):
-        from .readable import expression_notes
         self.add('// DeAMX Python: explicit Pawn recovery, retaining original memory and control flow.',
                  f'// Input: {comment(self.amx.path.name)}; SHA-256: {self.amx.sha256}',
                  '// This is compilable low-level source, not a claim of original source-text recovery.',

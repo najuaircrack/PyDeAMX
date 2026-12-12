@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 2,
+  "project": {
+    "name": "PyDeAMX"
+  },
+  "commands": {
+    "test": {
+      "executable": "python",
+      "args": ["-m", "unittest", "discover", "-s", "tests", "-v"],
+      "cwd": "."
+    },
+    "cli-help": {
+      "executable": "python",
+      "args": ["-m", "amx_decompiler", "--help"],
+      "cwd": "."
+    },
+    "gui-help": {
+      "executable": "python",
+      "args": ["-m", "amx_decompiler.gui", "--help"],
+      "cwd": "."
+    },
+    "script-help": {
+      "executable": "python",
+      "args": ["deamx.py", "--help"],
+      "cwd": "."
+    }
+  },
+  "hygiene": {
+    "enabled": true,
+    "maxCommentRatio": 0.3,
+    "maxFileLines": 600,
+    "disallowConsoleLog": false,
+    "disallowPlaceholders": true
+  },
+  "ux": {
+    "contract": ".scopeway/ux.json",
+    "uiExtensions": [
+      ".tsx",
+      ".jsx",
+      ".vue",
+      ".svelte",
+      ".html",
+      ".css",
+      ".scss"
+    ]
+  }
+}

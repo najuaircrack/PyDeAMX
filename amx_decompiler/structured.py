@@ -99,7 +99,7 @@ class StructuredWriter:
                     conditional = inside in nodes and inside != address
                 if conditional:
                     condition = negate(header.condition) if header.successors[0] == exit_ else header.condition
-                    self.add(depth, f'while ({self.renderer.expression(condition)})')
+                    self.add(depth, f'while ({self.renderer.unparenthesized(condition)})')
                 else: self.add(depth, 'for (;;)')
                 self.add(depth, '{')
                 self.r.structured_loops += 1
@@ -122,7 +122,7 @@ class StructuredWriter:
             for statement in block.statements:
                 self.add(depth, self.renderer.statement(statement))
             if block.kind in ('return', 'fault', 'halt'):
-                value = self.renderer.expression(block.value)
+                value = self.renderer.unparenthesized(block.value)
                 if block.kind == 'fault': value = f'__d_fault({value})'
                 if block.kind == 'halt': value = f'__h_halt({value})'
                 self.add(depth, 'return ' + value + ';')
@@ -145,7 +145,7 @@ class StructuredWriter:
                     yes, no = no, yes
                     condition = negate(condition)
                 self.r.structured_branches += 1
-                self.add(depth, f'if ({self.renderer.expression(condition)})')
+                self.add(depth, f'if ({self.renderer.unparenthesized(condition)})')
                 self.add(depth, '{')
                 self.copies(address, yes, depth + 1)
                 self.region(yes, join, depth + 1, context, allowed)

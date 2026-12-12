@@ -1,6 +1,8 @@
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from amx_decompiler.amx import load_amx
 from amx_decompiler.analysis import analyze
@@ -11,6 +13,7 @@ from amx_decompiler.dependencies import include_plan
 from amx_decompiler.libraries import match_libraries
 from amx_vm import VM, VMFault
 from test_roundtrip import ROOT, COMPILER, compile_pawn, Mocks
+from test_inputs import image
 
 
 class NamingMocks:
@@ -53,6 +56,17 @@ class ReadableRoundTripTests(unittest.TestCase):
                     matches = match_libraries(program, plan, COMPILER, directory / 'cache')
                     self.assertEqual(len(matches.replacements), 2, matches.report())
                     self.assertTrue(any('invalid cached probe' in s for s in matches.diagnostics))
+                    # A valid header with an unknown code instruction is also
+                    # unusable evidence and must trigger a fresh compiler run.
+                    cache_file = next((directory / 'cache').glob('*.amx'))
+                    cache_file.write_bytes(image(code=(0,), publics=()))
+                    matches = match_libraries(program, plan, COMPILER, directory / 'cache')
+                    self.assertEqual(len(matches.replacements), 2, matches.report())
+                    cache_file.write_bytes(b'invalid probe')
+                    with patch('amx_decompiler.libraries.subprocess.run', return_value=SimpleNamespace(returncode=0, stdout='', stderr='')):
+                        matches = match_libraries(program, plan, COMPILER, directory / 'cache')
+                    self.assertFalse(any('unusable compiler probe' in s for s in matches.diagnostics))
+                    self.assertTrue(any('did not compile' in s for s in matches.diagnostics))
                 emitter = RecoveryEmitter(program, plan, matches)
                 main, support = emitter.emit_project('recovered.runtime.inc')
                 self.assertIn('#include <recovery_math>', main)
@@ -142,8 +156,8 @@ class ReadableRoundTripTests(unittest.TestCase):
                 main = (Path(directory) / 'readable.pwn').read_text()
                 for literal in ('0x400000', '0x500000', '0xF0400000', '0xF0000000', '0x33AAFFFF', '0xFF000000'):
                     self.assertIn(literal, main)
-                self.assertIn('(0x400000 + CounterProbe(100))', main)
-                self.assertIn('(0x500000 - CounterProbe(100))', main)
+                self.assertIn('0x400000 + CounterProbe(100)', main)
+                self.assertIn('0x500000 - CounterProbe(100)', main)
                 self.assertIn('CounterProbe(4194304)', main)
                 for value in (-3, 0, 1, 17, 999):
                     scenarios = [(name, [value]) for name in ('DirectLiteral', 'SnapshotBarrier', 'AliasSnapshot')]

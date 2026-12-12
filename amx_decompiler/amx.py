@@ -6,7 +6,7 @@ import hashlib
 import struct
 import sys
 
-from .opcodes import AMXError, decode, signed
+from .opcodes import AMXError
 
 
 @dataclass(slots=True)
@@ -55,11 +55,20 @@ class AMX:
         return None
 
 
-def load_amx(path, max_bytes=512 * 1024 * 1024):
+def load_amx(path: str | Path, max_bytes: int = 512 * 1024 * 1024) -> AMX:
     path = Path(path)
+    if max_bytes < 0:
+        raise ValueError('max_bytes must be nonnegative')
     if path.stat().st_size > max_bytes:
         raise AMXError(f'input exceeds the {max_bytes}-byte resource limit')
-    raw = path.read_bytes()
+    chunks, length = [], 0
+    with path.open('rb') as stream:
+        while chunk := stream.read(min(65536, max_bytes - length + 1)):
+            length += len(chunk)
+            if length > max_bytes:
+                raise AMXError(f'input exceeds the {max_bytes}-byte resource limit')
+            chunks.append(chunk)
+    raw = b''.join(chunks)
     if len(raw) < 56:
         raise AMXError('truncated AMX header')
     values = struct.unpack_from('<IHBBHH11I', raw)
@@ -95,6 +104,15 @@ def load_amx(path, max_bytes=512 * 1024 * 1024):
         tables.append(table)
     expanded = h['hea'] - h['cod']
     code_size = h['dat'] - h['cod']
+    if h['cip'] != 0xFFFFFFFF and (h['cip'] % 4 or h['cip'] >= code_size):
+        raise AMXError('entry point at header offset 0x1C is outside aligned code')
+    for label, table in (('public', tables[0]), ('public variable', tables[3])):
+        addresses, names = set(), set()
+        for address, name in table:
+            if address in addresses or name in names:
+                raise AMXError(f'duplicate {label} entry {name!r} at address 0x{address:X}; aliases are not supported')
+            addresses.add(address)
+            names.add(name)
     if h['flags'] & 4:
         cells = array('I')
         position = h['cod']

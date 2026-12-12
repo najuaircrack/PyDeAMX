@@ -12,6 +12,7 @@ dist/
 *.recovered.pwn
 *.rebuilt.amx
 *.runtime.inc
+!docs/examples/showcase.runtime.inc
 *.pawn.asm
 *.pwn.asm
 *.pawn.json
@@ -27,3 +28,4 @@ dist/
 /.claude/
 /.agents/
 /.codex/
+.work/

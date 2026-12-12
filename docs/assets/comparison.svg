@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1648 904" role="img" aria-labelledby="title desc">
+<title id="title">Original Pawn → compiled AMX → recovered Pawn</title>
+<desc id="desc">Three panels from one real recovery. Left: original CalculateScore Pawn function. Middle: the compiled AMX header bytes and function disassembly. Right: the actual generated Pawn function. Local name score becomes local_1. Both functions recover as readable Pawn, the rebuild compiles, and 13 sampled calls match. The rebuilt AMX is not byte-identical. Excerpts omit wrappers and companion support.</desc>
+<rect width="1648" height="904" rx="16" fill="#F5F6F8"/>
+<style>text{font-family:Segoe UI,Arial,sans-serif}.code{font-family:Consolas,DejaVu Sans Mono,monospace;white-space:pre}</style>
+<text x="36" y="55" font-size="34" fill="#14213D" font-weight="650">Source. Bytecode. Source again.</text>
+<text x="36" y="88" font-size="20" fill="#69758A" font-weight="400">One public fixture. Actual compiler output. Actual recovered code.</text>
+<text x="36" y="140" font-size="19" fill="#2457E6" font-weight="700">01</text>
+<text x="77" y="140" font-size="18" fill="#69758A" font-weight="600">ORIGINAL SOURCE</text>
+<rect x="32" y="163" width="512" height="601" rx="10" fill="white" stroke="#DCE1E9"/>
+<path d="M32 219h512" stroke="#DCE1E9"/>
+<rect x="50" y="180" width="5" height="21" rx="2" fill="#2457E6"/>
+<text x="68" y="199" font-size="21" fill="#14213D" font-weight="600" class="code">showcase.pwn</text>
+<text x="572" y="140" font-size="19" fill="#2457E6" font-weight="700">02</text>
+<text x="613" y="140" font-size="18" fill="#69758A" font-weight="600">COMPILED PROGRAM</text>
+<rect x="568" y="163" width="512" height="601" rx="10" fill="white" stroke="#DCE1E9"/>
+<path d="M568 219h512" stroke="#DCE1E9"/>
+<rect x="586" y="180" width="5" height="21" rx="2" fill="#2457E6"/>
+<text x="604" y="199" font-size="21" fill="#14213D" font-weight="600" class="code">showcase.amx</text>
+<text x="1108" y="140" font-size="19" fill="#2457E6" font-weight="700">03</text>
+<text x="1149" y="140" font-size="18" fill="#69758A" font-weight="600">PYDEAMX RECOVERY</text>
+<rect x="1104" y="163" width="512" height="601" rx="10" fill="white" stroke="#DCE1E9"/>
+<path d="M1104 219h512" stroke="#DCE1E9"/>
+<rect x="1122" y="180" width="5" height="21" rx="2" fill="#2457E6"/>
+<text x="1140" y="199" font-size="21" fill="#14213D" font-weight="600" class="code">recovered.pwn</text>
+<text x="403" y="140" font-size="14" fill="#2457E6" font-weight="600">PAWN 3.10.11</text>
+<path d="M513 134h24m-7-7 7 7-7 7" fill="none" stroke="#2457E6" stroke-width="2"/>
+<text x="937" y="140" font-size="14" fill="#2457E6" font-weight="600">PYDEAMX</text>
+<path d="M1047 134h24m-7-7 7 7-7 7" fill="none" stroke="#2457E6" stroke-width="2"/>
+<text x="50" y="263" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 1</text>
+<text x="90" y="263" class="code" xml:space="preserve" font-size="20" fill="#14213D"><tspan fill="#2457E6">public</tspan> CalculateScore(points)</text>
+<text x="50" y="295" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 2</text>
+<text x="90" y="295" class="code" xml:space="preserve" font-size="20" fill="#14213D">{</text>
+<text x="50" y="327" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 3</text>
+<text x="90" y="327" class="code" xml:space="preserve" font-size="20" fill="#14213D">    <tspan fill="#2457E6">new</tspan> score = points * <tspan fill="#14725F">2</tspan>;</text>
+<text x="50" y="359" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 4</text>
+<text x="90" y="359" class="code" xml:space="preserve" font-size="20" fill="#14213D">    <tspan fill="#2457E6">if</tspan> (points &gt;= <tspan fill="#14725F">10</tspan>)</text>
+<text x="50" y="391" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 5</text>
+<text x="90" y="391" class="code" xml:space="preserve" font-size="20" fill="#14213D">    {</text>
+<text x="50" y="423" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 6</text>
+<text x="90" y="423" class="code" xml:space="preserve" font-size="20" fill="#14213D">        score += <tspan fill="#14725F">25</tspan>;</text>
+<text x="50" y="455" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 7</text>
+<text x="90" y="455" class="code" xml:space="preserve" font-size="20" fill="#14213D">    }</text>
+<text x="50" y="487" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 8</text>
+<text x="90" y="487" class="code" xml:space="preserve" font-size="20" fill="#14213D">    <tspan fill="#2457E6">return</tspan> score;</text>
+<text x="50" y="519" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 9</text>
+<text x="90" y="519" class="code" xml:space="preserve" font-size="20" fill="#14213D">}</text>
+<text x="1122" y="263" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 1</text>
+<text x="1162" y="263" class="code" xml:space="preserve" font-size="20" fill="#14213D"><tspan fill="#2457E6">stock</tspan> __h_CalculateScore_40(points)</text>
+<text x="1122" y="295" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 2</text>
+<text x="1162" y="295" class="code" xml:space="preserve" font-size="20" fill="#14213D">{</text>
+<text x="1122" y="327" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 3</text>
+<text x="1162" y="327" class="code" xml:space="preserve" font-size="20" fill="#14213D">    <tspan fill="#2457E6">new</tspan> local_1;</text>
+<text x="1122" y="359" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 4</text>
+<text x="1162" y="359" class="code" xml:space="preserve" font-size="20" fill="#14213D">    local_1 = points * <tspan fill="#14725F">2</tspan>;</text>
+<text x="1122" y="391" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 5</text>
+<text x="1162" y="391" class="code" xml:space="preserve" font-size="20" fill="#14213D">    <tspan fill="#2457E6">if</tspan> (points &gt;= <tspan fill="#14725F">10</tspan>)</text>
+<text x="1122" y="423" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 6</text>
+<text x="1162" y="423" class="code" xml:space="preserve" font-size="20" fill="#14213D">    {</text>
+<text x="1122" y="455" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 7</text>
+<text x="1162" y="455" class="code" xml:space="preserve" font-size="20" fill="#14213D">        local_1 += <tspan fill="#14725F">25</tspan>;</text>
+<text x="1122" y="487" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 8</text>
+<text x="1162" y="487" class="code" xml:space="preserve" font-size="20" fill="#14213D">    }</text>
+<text x="1122" y="519" font-size="16" fill="#A1AABB" font-weight="400" class="code"> 9</text>
+<text x="1162" y="519" class="code" xml:space="preserve" font-size="20" fill="#14213D">    <tspan fill="#2457E6">return</tspan> local_1;</text>
+<text x="1122" y="551" font-size="16" fill="#A1AABB" font-weight="400" class="code">10</text>
+<text x="1162" y="551" class="code" xml:space="preserve" font-size="20" fill="#14213D">}</text>
+<text x="592" y="254" font-size="18" fill="#69758A" font-weight="400">360 bytes · no debug symbols · -d0 -O2 -C-</text>
+<text x="592" y="293" font-size="14" fill="#69758A" font-weight="600">HEADER / FIRST 16 FILE BYTES</text>
+<text x="592" y="320" font-size="18" fill="#14213D" font-weight="400" class="code">00000000  68 01 00 00 E0 F1 09 0A</text>
+<text x="592" y="345" font-size="18" fill="#14213D" font-weight="400" class="code">00000008  10 00 08 00 84 00 00 00</text>
+<text x="592" y="387" font-size="14" fill="#69758A" font-weight="600">CALCULATESCORE / CODE OFFSETS</text>
+<text x="592" y="417" font-size="17" fill="#69758A" font-weight="400" class="code">00000040</text>
+<text x="697" y="417" font-size="17" fill="#2457E6" font-weight="400" class="code">proc</text>
+<text x="835" y="417" font-size="17" fill="#14213D" font-weight="400" class="code"></text>
+<text x="592" y="439" font-size="17" fill="#69758A" font-weight="400" class="code">00000044</text>
+<text x="697" y="439" font-size="17" fill="#2457E6" font-weight="400" class="code">stack</text>
+<text x="835" y="439" font-size="17" fill="#14213D" font-weight="400" class="code">0xFFFFFFFC</text>
+<text x="592" y="461" font-size="17" fill="#69758A" font-weight="400" class="code">0000004C</text>
+<text x="697" y="461" font-size="17" fill="#2457E6" font-weight="400" class="code">load.s.pri</text>
+<text x="835" y="461" font-size="17" fill="#14213D" font-weight="400" class="code">0x0000000C</text>
+<text x="592" y="483" font-size="17" fill="#69758A" font-weight="400" class="code">00000054</text>
+<text x="697" y="483" font-size="17" fill="#2457E6" font-weight="400" class="code">smul.c</text>
+<text x="835" y="483" font-size="17" fill="#14213D" font-weight="400" class="code">0x00000002</text>
+<text x="592" y="505" font-size="17" fill="#69758A" font-weight="400" class="code">0000005C</text>
+<text x="697" y="505" font-size="17" fill="#2457E6" font-weight="400" class="code">stor.s.pri</text>
+<text x="835" y="505" font-size="17" fill="#14213D" font-weight="400" class="code">0xFFFFFFFC</text>
+<text x="592" y="527" font-size="17" fill="#69758A" font-weight="400" class="code">00000064</text>
+<text x="697" y="527" font-size="17" fill="#2457E6" font-weight="400" class="code">load.s.pri</text>
+<text x="835" y="527" font-size="17" fill="#14213D" font-weight="400" class="code">0x0000000C</text>
+<text x="592" y="549" font-size="17" fill="#69758A" font-weight="400" class="code">0000006C</text>
+<text x="697" y="549" font-size="17" fill="#2457E6" font-weight="400" class="code">const.alt</text>
+<text x="835" y="549" font-size="17" fill="#14213D" font-weight="400" class="code">0x0000000A</text>
+<text x="592" y="571" font-size="17" fill="#69758A" font-weight="400" class="code">00000074</text>
+<text x="697" y="571" font-size="17" fill="#2457E6" font-weight="400" class="code">jsless</text>
+<text x="835" y="571" font-size="17" fill="#14213D" font-weight="400" class="code">0x00000094</text>
+<text x="592" y="593" font-size="17" fill="#69758A" font-weight="400" class="code">0000007C</text>
+<text x="697" y="593" font-size="17" fill="#2457E6" font-weight="400" class="code">load.s.pri</text>
+<text x="835" y="593" font-size="17" fill="#14213D" font-weight="400" class="code">0xFFFFFFFC</text>
+<text x="592" y="615" font-size="17" fill="#69758A" font-weight="400" class="code">00000084</text>
+<text x="697" y="615" font-size="17" fill="#2457E6" font-weight="400" class="code">add.c</text>
+<text x="835" y="615" font-size="17" fill="#14213D" font-weight="400" class="code">0x00000019</text>
+<text x="592" y="637" font-size="17" fill="#69758A" font-weight="400" class="code">0000008C</text>
+<text x="697" y="637" font-size="17" fill="#2457E6" font-weight="400" class="code">stor.s.pri</text>
+<text x="835" y="637" font-size="17" fill="#14213D" font-weight="400" class="code">0xFFFFFFFC</text>
+<text x="592" y="659" font-size="17" fill="#69758A" font-weight="400" class="code">00000094</text>
+<text x="697" y="659" font-size="17" fill="#2457E6" font-weight="400" class="code">load.s.pri</text>
+<text x="835" y="659" font-size="17" fill="#14213D" font-weight="400" class="code">0xFFFFFFFC</text>
+<text x="592" y="681" font-size="17" fill="#69758A" font-weight="400" class="code">0000009C</text>
+<text x="697" y="681" font-size="17" fill="#2457E6" font-weight="400" class="code">stack</text>
+<text x="835" y="681" font-size="17" fill="#14213D" font-weight="400" class="code">0x00000004</text>
+<text x="592" y="703" font-size="17" fill="#69758A" font-weight="400" class="code">000000A4</text>
+<text x="697" y="703" font-size="17" fill="#2457E6" font-weight="400" class="code">retn</text>
+<text x="835" y="703" font-size="17" fill="#14213D" font-weight="400" class="code"></text>
+<text x="56" y="722" font-size="17" fill="#69758A" font-weight="400">Clean Pawn function</text>
+<text x="592" y="742" font-size="15" fill="#69758A" font-weight="400" class="code">SHA-256 365d1840d0c652b3…</text>
+<text x="1128" y="722" font-size="17" fill="#69758A" font-weight="400">Generated function; wrappers + support separate</text>
+<path d="M32 798h1584" stroke="#DCE1E9"/>
+<text x="36" y="836" font-size="21" fill="#2457E6" font-weight="600">2 / 2 readable functions</text>
+<text x="589" y="836" font-size="21" fill="#2457E6" font-weight="600">Recovered Pawn compiles</text>
+<text x="1128" y="836" font-size="21" fill="#2457E6" font-weight="600">13 sampled calls match</text>
+<text x="36" y="877" font-size="18" fill="#69758A" font-weight="400">Function excerpts from the same fixture. Includes supply parameter names. Original source spelling and exact AMX bytes are not restored.</text>
+</svg>

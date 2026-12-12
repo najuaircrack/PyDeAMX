@@ -4,7 +4,7 @@ import re
 import struct
 
 from .analysis import identifier
-from .highlevel import Lifter, relevant_expressions
+from .highlevel import Lifter, has_effect, relevant_expressions
 from .ir import Expr, RecoveryError, binary, build_cfg, const, divided
 from .opcodes import signed, AMXError
 from .pawn import PawnEmitter, cell, comment
@@ -17,6 +17,10 @@ from .literals import LiteralFormats
 
 
 class ExpressionRenderer:
+    BINARY_OPERATORS = frozenset(('+', '-', '*', '/', '%', '&', '|', '^', '<<', '>>', '>>>',
+                                  '==', '!=', '<', '<=', '>', '>='))
+    COMPOUND_OPERATORS = BINARY_OPERATORS - {'==', '!=', '<', '<=', '>', '>='}
+
     def __init__(self, emitter, recovered):
         self.e, self.r = emitter, recovered
 
@@ -184,7 +188,7 @@ class ExpressionRenderer:
             return ('!' if op in ('u<=', 'u>=') else '') + f'__d_uless({a}, {b})'
         if op in ('udiv', 'umod'):
             return f'__d_{op}({self.expression(args[0])}, {self.expression(args[1])})'
-        if op in ('+', '-', '*', '/', '%', '&', '|', '^', '<<', '>>', '>>>', '==', '!=', '<', '<=', '>', '>='):
+        if op in self.BINARY_OPERATORS:
             style = number_format if op in ('+', '-', '&', '|', '^') else None
             left, right = args
             if style == 'address' and op == '+' and right.op == 'const' and left.op != 'const':
@@ -192,13 +196,44 @@ class ExpressionRenderer:
             return '(' + self.expression(left, style) + ' ' + op + ' ' + self.expression(right, style) + ')'
         raise RecoveryError(f'cannot emit expression {op}')
 
+    def unparenthesized(self, expression, number_format=None):
+        """Drop only the outer binary grouping where the caller provides a boundary."""
+        rendered = self.expression(expression, number_format)
+        return rendered[1:-1] if expression.op in self.BINARY_OPERATORS else rendered
+
+    def compound_statement(self, target, value, style):
+        """Shorten a proven self-update without changing an address or read time."""
+        if target.op not in ('local', 'global', 'name', 'phi') or value.op not in self.COMPOUND_OPERATORS:
+            return None
+        if value.args[0] == target:
+            operand = value.args[1]
+        elif (value.op in ('+', '*', '&', '|', '^') and value.args[1] == target and
+              not has_effect(value.args[0])):
+            operand = value.args[0]
+        else:
+            return None
+        mutable = target.op == 'global' or target.op == 'local' and target.args[0] in self.r.escaped
+        if mutable and has_effect(operand):
+            return None
+        if target.op == 'global' and self.global_(target.args[0]).startswith('__d_read('):
+            return None
+        destination = self.expression(target)
+        if value.op in ('+', '-') and operand.op == 'const' and abs(operand.args[0]) == 1:
+            increment = (value.op == '+') == (operand.args[0] == 1)
+            return ('++' if increment else '--') + destination + ';'
+        operand_style = style if value.op in ('+', '-', '&', '|', '^') else None
+        return f'{destination} {value.op}= {self.unparenthesized(operand, operand_style)};'
+
     def statement(self, statement):
         style = self.e.literal_formats.symbol(self.r.function.start, statement.target) if statement.target else None
-        value = self.expression(statement.value, style)
+        value = self.unparenthesized(statement.value, style)
         if statement.kind == 'bounds':
             return f'if (__d_uless({self.expression(statement.target)}, {value})) return __d_fault(4);'
         if statement.kind == 'expression': return value + ';'
         target = statement.target
+        compound = self.compound_statement(target, statement.value, style)
+        if compound:
+            return compound
         if target.op == 'global' and self.global_(target.args[0]).startswith('__d_read('):
             return f'__d_write({cell(target.args[0])}, {value});'
         if target.op in ('load', 'byte'):
@@ -247,8 +282,6 @@ class RecoveryEmitter(PawnEmitter):
         self.name_recovery = infer_names(self.p, self.recovered, reserved)
         self.literal_formats = LiteralFormats(self.p, self.recovered)
         keys = set().union(*(r.native_calls for r in self.recovered.values()))
-        native_counts = {}
-        for key in sorted(keys): native_counts.setdefault(key[1], set()).add(key[2])
         used = set(self.function_names.values()) | set(self.amx.publics.values()) | set(self.amx.pubvars.values())
         for key in sorted(keys):
             native = self.amx.natives[key[1]]

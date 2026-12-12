@@ -70,6 +70,8 @@ def analyze(amx, debug, includes):
     for start in starts:
         if start not in instructions:
             raise AMXError(f'function entry {start:08X} is not an instruction boundary')
+    if not starts:
+        raise AMXError('no recoverable function entries: no PROC, public, call target or main entry')
     # Optimised Pawn and YSI-generated code can share a tail block between
     # procedures.  A direct branch into a region currently owned by another
     # inferred function is an entry point in its own right; promote it before

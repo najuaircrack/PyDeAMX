@@ -68,3 +68,20 @@ authorize substitution. Explicit fallback is still a recovery tier, not a proof
 of compatibility with every runtime or host-frame-sensitive plugin.
 Invalid cached compiler probes are retried within the existing probe budget;
 invalid fresh output is diagnosed and never authorizes a replacement.
+Probe validation includes instruction analysis; cache identity includes compiler
+contents and include identities. A fresh compile cannot reuse an old target AMX.
+
+The AMX reader bounds actual file reads as well as declared segment sizes.
+Ambiguous duplicate public entries are rejected before dictionary conversion.
+CLI artifact checks compare resolved paths and existing filesystem identities
+before writes. A missing optional default include tree is allowed; explicit
+missing roots and unresolved native ABIs remain errors.
+
+The readable renderer shortens direct self-updates to compound assignments or
+standalone increments/decrements. It compares IR operands, not rendered strings.
+Indirect destinations and reads captured before mutations stay explicit; mutable
+storage is not folded across calls or faulting expressions. Commutative operands
+can be reordered only when they have no effects. Outer binary parentheses are
+removed at assignment, return and condition boundaries while nested grouping is
+preserved. These are equivalent source forms, not proof of original operator
+spelling; the compiler may erase that distinction.

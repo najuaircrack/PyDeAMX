@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">PyDeAMX recovery mark</title>
+  <desc id="desc">A single cobalt mark turns a compact binary block into three readable source lines inside a geometric P.</desc>
+  <g fill="#2457E6">
+    <path d="M40 32h112l64 48v64l-64 48H88v32H40V32Zm48 48v64h48l32-24v-16l-32-24H88Z" fill-rule="evenodd"/>
+    <path d="M104 88h32v12h-32zM104 112h44v12h-44zM104 136h24v8h-24z"/>
+  </g>
+</svg>

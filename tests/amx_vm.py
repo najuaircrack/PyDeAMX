@@ -179,8 +179,10 @@ class VM:
             elif op == 90: self.alt = 0
             elif op == 91: self.write(x, 0)
             elif op == 92: self.write(self.frm + signed(x), 0)
-            elif op == 93: self.pri = (self.pri & 127) - (self.pri & 128)
-            elif op == 94: self.alt = (self.alt & 127) - (self.alt & 128)
+            elif op == 93:
+                if self.pri & 128: self.pri |= ~255
+            elif op == 94:
+                if self.alt & 128: self.alt |= ~255
             elif 95 <= op <= 104:
                 p, a = self.pri, self.alt
                 self.pri = int({95: p == a, 96: p != a, 97: p < a, 98: p <= a, 99: p > a, 100: p >= a,

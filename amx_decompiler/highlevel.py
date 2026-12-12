@@ -5,12 +5,11 @@ locals are converted into that same domain by __d_reference. This lets ordinary
 local expressions coexist with exact raw-memory operations and the explicit
 backend, without guessing whether an integer is a pointer.
 """
-from collections import Counter, deque
+from collections import Counter
 from dataclasses import dataclass, field
-import re
 
 from .analysis import identifier
-from .ir import Expr, Statement, RecoveryError, binary, build_cfg, const, divided, dominators, name, negate
+from .ir import Expr, Statement, RecoveryError, binary, build_cfg, const, name, negate
 from .opcodes import signed
 from .stack import analyze_stack
 
@@ -260,7 +259,8 @@ class Lifter:
                     else: self.write_frame(x, const(0))
                 elif op in (93, 94):
                     value = pri if op == 93 else alt
-                    value = binary('-', binary('&', value, const(127)), binary('&', value, const(128)))
+                    sign_mask = binary('*', binary('>>>', binary('&', value, const(128)), const(7)), const(-256))
+                    value = binary('|', value, sign_mask)
                     if op == 93: pri = value
                     else: alt = value
                 elif 95 <= op <= 106:

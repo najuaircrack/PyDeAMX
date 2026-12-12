@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 import re
 
-from .includes import parse_declarations, strip_comments
+from .includes import mask_literals, parse_declarations, strip_comments
 
 
 @dataclass
@@ -74,8 +74,8 @@ def include_plan(amx, index, headers=None):
         declarations = parse_declarations(text, origin)
         plan.natives.update(declarations.natives)
         plan.callbacks.update(declarations.callbacks)
-        for match in re.finditer(r'\bpublic\s+(?:const\s+)?([\w@]+)\s*=\s*(0x[0-9A-Fa-f]+|[0-9]+)\s*;', text):
-            public_values[match[1]] = int(match[2], 0)
+        for match in re.finditer(r'\bpublic\s+(?:const\s+)?([\w@]+)\s*=\s*(0[xX][0-9A-Fa-f]+|[0-9]+)\s*;', mask_literals(text)):
+            public_values[match[1]] = int(match[2], 16 if match[2].lower().startswith('0x') else 10)
         for match in re.finditer(r'^\s*#(?:tryinclude|include)\s*[<"]([^>"\r\n]+)[>"]', text, re.M):
             dependency = resolve_include(match[1], index.roots, path.parent)
             if dependency: pending.append(dependency)

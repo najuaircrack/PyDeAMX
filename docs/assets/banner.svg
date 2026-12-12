@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">PyDeAMX — recover the source, inspect the evidence</title>
+  <desc id="desc">Cobalt and ivory identity. AMX bytecode becomes readable Pawn source, then a compiler-checked AMX rebuild. Byte identity is measured separately.</desc>
+  <rect width="1280" height="560" rx="16" fill="#F5F6F8"/>
+  <path d="M0 16A16 16 0 0 1 16 0h1248a16 16 0 0 1 16 16v5H0V16Z" fill="#2457E6"/>
+  <g transform="translate(54 53) scale(.31)" fill="#2457E6">
+    <path d="M40 32h112l64 48v64l-64 48H88v32H40V32Zm48 48v64h48l32-24v-16l-32-24H88Z" fill-rule="evenodd"/>
+    <path d="M104 88h32v12h-32zM104 112h44v12h-44zM104 136h24v8h-24z"/>
+  </g>
+  <text x="143" y="107" fill="#14213D" font-family="Segoe UI,Arial,sans-serif" font-size="49" font-weight="700" letter-spacing="-1.5">PyDeAMX</text>
+  <text x="1212" y="92" text-anchor="end" fill="#596377" font-family="Consolas,monospace" font-size="14" letter-spacing="2">PAWN SOURCE RECOVERY</text>
+  <text x="66" y="192" fill="#14213D" font-family="Segoe UI,Arial,sans-serif" font-size="46" font-weight="650" letter-spacing="-1">From compiled code.</text>
+  <text x="66" y="247" fill="#2457E6" font-family="Segoe UI,Arial,sans-serif" font-size="46" font-weight="650" letter-spacing="-1">Back to readable Pawn.</text>
+  <text x="68" y="285" fill="#596377" font-family="Segoe UI,Arial,sans-serif" font-size="19">A Python recovery tool for 32-bit open.mp and SA-MP programs.</text>
+  <rect x="66" y="329" width="324" height="137" rx="10" fill="#E8EBF0"/>
+  <text x="88" y="359" fill="#596377" font-family="Consolas,monospace" font-size="12" letter-spacing="1.5">01 / INPUT</text>
+  <text x="88" y="402" fill="#14213D" font-family="Consolas,monospace" font-size="35" font-weight="700">.amx</text>
+  <text x="88" y="440" fill="#596377" font-family="Segoe UI,Arial,sans-serif" font-size="17">Compiled Pawn bytecode</text>
+  <path d="M408 395h30m-9-9 9 9-9 9" stroke="#2457E6" stroke-width="3"/>
+  <rect x="456" y="329" width="324" height="137" rx="10" fill="#2457E6"/>
+  <text x="478" y="359" fill="#D7E2FF" font-family="Consolas,monospace" font-size="12" letter-spacing="1.5">02 / RECOVER</text>
+  <text x="478" y="402" fill="white" font-family="Consolas,monospace" font-size="35" font-weight="700">.pwn</text>
+  <text x="478" y="440" fill="white" font-family="Segoe UI,Arial,sans-serif" font-size="17">Readable source + recovery support</text>
+  <path d="M798 395h30m-9-9 9 9-9 9" stroke="#2457E6" stroke-width="3"/>
+  <rect x="846" y="329" width="368" height="137" rx="10" fill="#E8EBF0"/>
+  <text x="868" y="359" fill="#596377" font-family="Consolas,monospace" font-size="12" letter-spacing="1.5">03 / REBUILD WITH A COMPILER</text>
+  <text x="868" y="402" fill="#14213D" font-family="Consolas,monospace" font-size="35" font-weight="700">.amx</text>
+  <text x="868" y="440" fill="#596377" font-family="Segoe UI,Arial,sans-serif" font-size="17">Compilation, layout + byte comparison</text>
+  <path d="M66 495h1148" stroke="#D8DCE5"/>
+  <text x="67" y="527" fill="#596377" font-family="Consolas,monospace" font-size="13">PYTHON 3.10+  /  STANDARD LIBRARY  /  CLI + DESKTOP</text>
+  <text x="1214" y="527" text-anchor="end" fill="#596377" font-family="Consolas,monospace" font-size="13">RECOVERY WITH EVIDENCE</text>
+</svg>

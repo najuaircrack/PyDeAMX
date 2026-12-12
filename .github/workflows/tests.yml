@@ -23,10 +23,78 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Parser, include, CFG and dataflow tests
         run: python -m unittest discover -s tests -v
-      - name: Check both entry points
+      - name: Check all entry points
         run: |
           python -m amx_decompiler --help
           python -m amx_decompiler.gui --help
           python deamx.py --help
       - name: Build Python package
         run: python -m pip wheel --no-deps . --wheel-dir dist
+
+  compiler-roundtrip:
+    name: Pawn round-trip (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Linux compiler runtime
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libc6-i386 lib32stdc++6
+      - name: Install pinned Pawn compiler
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $toolchain = Join-Path $env:RUNNER_TEMP 'pawn-toolchain'
+          New-Item -ItemType Directory -Force -Path $toolchain | Out-Null
+          if ($IsWindows) {
+            $asset = 'pawnc-3.10.11-windows.zip'
+            $expected = '883fba1b2d0de5eef1ea4c4f9e6f50f6250e77159ab378e0658b8f4a3899d5fe'
+          } else {
+            $asset = 'pawnc-3.10.11-linux.tar.gz'
+            $expected = '13977433acb1dfb23e3ec6354f622115d5073e97aced9395058a9db59d2564c2'
+          }
+          $archive = Join-Path $toolchain $asset
+          Invoke-WebRequest "https://github.com/openmultiplayer/compiler/releases/download/v3.10.11/$asset" -OutFile $archive
+          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash.ToLowerInvariant() -ne $expected) {
+            throw 'Pawn compiler archive checksum mismatch'
+          }
+          if ($IsWindows) {
+            Expand-Archive -LiteralPath $archive -DestinationPath $toolchain
+            $compiler = Get-ChildItem -LiteralPath $toolchain -Filter pawncc.exe -Recurse | Select-Object -First 1
+          } else {
+            tar -xzf $archive -C $toolchain
+            if ($LASTEXITCODE -ne 0) { throw 'Pawn compiler extraction failed' }
+            $compiler = Get-ChildItem -LiteralPath $toolchain -Filter pawncc -Recurse | Select-Object -First 1
+            if (-not $compiler) { throw 'Pawn compiler executable missing' }
+            $library = Join-Path $compiler.Directory.Parent.FullName 'lib'
+            "LD_LIBRARY_PATH=$library" >> $env:GITHUB_ENV
+          }
+          if (-not $compiler) { throw 'Pawn compiler executable missing' }
+          "PAWNCC=$($compiler.FullName)" >> $env:GITHUB_ENV
+      - name: Fetch pinned open.mp includes
+        uses: actions/checkout@v4
+        with:
+          repository: openmultiplayer/omp-stdlib
+          ref: 716125eaed368456dd8e243bf63e642b7002463c
+          path: include
+          persist-credentials: false
+      - name: Compile and compare original and recovered fixtures
+        run: |
+          python -c "import os; from pathlib import Path; assert Path(os.environ['PAWNCC']).is_file(); assert Path('include/open.mp.inc').is_file()"
+          python -m unittest discover -s tests -v
+      - name: Reproduce public recovery showcase
+        shell: pwsh
+        run: python tools/showcase.py --compiler "$env:PAWNCC"
+      - name: Upload showcase evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: recovery-showcase-${{ matrix.os }}
+          path: .work/showcase/
+          include-hidden-files: true
+          if-no-files-found: error

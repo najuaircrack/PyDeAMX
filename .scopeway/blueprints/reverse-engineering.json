@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "id": "reverse-engineering",
+  "title": "Bounded Static-First Binary & Protocol Parser",
+  "files": [
+    "amx_decompiler/**/*.py",
+    "tests/test_core.py",
+    "tests/test_ir.py",
+    "tests/amx_vm.py"
+  ],
+  "example": "amx_decompiler/amx.py",
+  "companions": [
+    "amx_decompiler/opcodes.py",
+    "tests/test_core.py",
+    "VALIDATION.md"
+  ],
+  "why": "Untrusted binaries and wire captures must be analyzed statically first and parsed with LangSec-style length, endianness, and bounds checks before interpreting payloads.",
+  "rules": [
+    "Inspect unknown binaries statically first in an isolated environment before dynamic execution (NIST SP 800-83)",
+    "Cite an exact artifact anchor (virtual address 0x..., file offset, string literal, or captured byte slice) for every claim; no anchor means unverified hypothesis (NIST SP 800-86)",
+    "Separate findings strictly into Observed (tool output), Inferred (explicit hypothesis + verification step), and Not Observed / Unknown",
+    "Preserve original stripped/obfuscated addresses alongside candidate names (e.g., sub_4012A0) and label unexplained struct bytes as unknown_0xNN instead of inventing field names",
+    "Validate magic bytes, version, header length, and remaining buffer bounds before reading every field (LangSec / CWE-125)",
+    "Check integer arithmetic for overflow before computing offsets or allocation sizes (CWE-190)",
+    "Record exact byte offsets, endianness, and hex context in parse errors so findings are reproducible"
+  ],
+  "avoid": [
+    "Executing untrusted samples on a host machine without isolation",
+    "Inventing non-existent endpoints, struct fields, crypto modes, or flags from training priors instead of observed tool output",
+    "Treating a self-invented function rename as proven target behavior without citing disassembly or trace evidence",
+    "Reading variable-length payloads without verifying offset + length <= buffer.byteLength",
+    "Implicit endianness assumptions or unchecked pointer/offset arithmetic"
+  ],
+  "sources": [
+    {
+      "title": "NIST SP 800-83 — Guide to Malware Incident Prevention and Handling",
+      "url": "https://csrc.nist.gov/pubs/sp/800/83/r1/final"
+    },
+    {
+      "title": "NIST SP 800-86 — Guide to Integrating Forensic Techniques into Incident Response",
+      "url": "https://csrc.nist.gov/pubs/sp/800/86/final"
+    },
+    {
+      "title": "MITRE CWE-125 — Out-of-bounds Read",
+      "url": "https://cwe.mitre.org/data/definitions/125.html"
+    },
+    {
+      "title": "MITRE CWE-190 — Integer Overflow or Wraparound",
+      "url": "https://cwe.mitre.org/data/definitions/190.html"
+    },
+    {
+      "title": "LangSec — Language-Theoretic Security Design Principles",
+      "url": "https://langsec.org/"
+    }
+  ],
+  "author": "agent-scopeway",
+  "updatedAt": "2026-12-12T19:57:46.372Z"
+}

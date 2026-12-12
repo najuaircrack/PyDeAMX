@@ -1,0 +1,124 @@
+{
+  "fixture": "tests/fixtures/showcase.pwn",
+  "includes": "tests/fixtures/includes/showcase.inc",
+  "compiler": "Pawn 3.10.11",
+  "input_flags": [
+    "-d0",
+    "-O2",
+    "-C-"
+  ],
+  "compilation_success": true,
+  "readable_functions": 2,
+  "reachable_functions": 2,
+  "explicit_fallback_functions": 0,
+  "validation": {
+    "original_data_prefix_identical": true,
+    "public_names_identical": true,
+    "public_variable_offsets_identical": true,
+    "runtime_behavior": "Requires differential tests or testing on a server with the matching plugins."
+  },
+  "binary_comparison": {
+    "byte_identical": false,
+    "original_sha256": "365d1840d0c652b37f8ee99bddd641319dbd67cb50cc979c8da48a680939b3f2",
+    "rebuilt_sha256": "8dae457deb194e5832c4977ef39a57c0c18c703da38174596a2560124ad5c06e",
+    "original_bytes": 360,
+    "rebuilt_bytes": 16972,
+    "first_difference_offset": 0
+  },
+  "differential_scenarios": 13,
+  "return_values_native_calls_and_initialized_memory_match": true,
+  "semantic_equivalence_verified": false,
+  "results": [
+    {
+      "callback": "OnPlayerConnect",
+      "arguments": [
+        0
+      ],
+      "return_value": 1
+    },
+    {
+      "callback": "OnPlayerConnect",
+      "arguments": [
+        1
+      ],
+      "return_value": 1
+    },
+    {
+      "callback": "OnPlayerConnect",
+      "arguments": [
+        17
+      ],
+      "return_value": 1
+    },
+    {
+      "callback": "OnPlayerConnect",
+      "arguments": [
+        999
+      ],
+      "return_value": 1
+    },
+    {
+      "callback": "CalculateScore",
+      "arguments": [
+        -10
+      ],
+      "return_value": -20
+    },
+    {
+      "callback": "CalculateScore",
+      "arguments": [
+        -1
+      ],
+      "return_value": -2
+    },
+    {
+      "callback": "CalculateScore",
+      "arguments": [
+        0
+      ],
+      "return_value": 0
+    },
+    {
+      "callback": "CalculateScore",
+      "arguments": [
+        1
+      ],
+      "return_value": 2
+    },
+    {
+      "callback": "CalculateScore",
+      "arguments": [
+        9
+      ],
+      "return_value": 18
+    },
+    {
+      "callback": "CalculateScore",
+      "arguments": [
+        10
+      ],
+      "return_value": 45
+    },
+    {
+      "callback": "CalculateScore",
+      "arguments": [
+        11
+      ],
+      "return_value": 47
+    },
+    {
+      "callback": "CalculateScore",
+      "arguments": [
+        100
+      ],
+      "return_value": 225
+    },
+    {
+      "callback": "CalculateScore",
+      "arguments": [
+        1000
+      ],
+      "return_value": 2025
+    }
+  ]
+}

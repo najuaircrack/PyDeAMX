@@ -3,6 +3,21 @@
 Use Python 3.10+ and the standard library. Read [architecture](docs/ARCHITECTURE.md)
 and [validation scope](VALIDATION.md) before changing recovery semantics.
 
+Agent Scopeway is optional development tooling and requires Node.js 22+ and Git.
+The repository setup uses the pinned GitHub revision below through npx:
+
+```powershell
+npx.cmd --yes github:najuaircrack/agent-scopeway#5043b87347f4214523d65f057095bb9e3aaae8ed check
+npx.cmd --yes github:najuaircrack/agent-scopeway#5043b87347f4214523d65f057095bb9e3aaae8ed blueprint match --file amx_decompiler/amx.py
+```
+
+On Linux/macOS, replace `npx.cmd` with `npx`. The first run downloads and caches
+the CLI. Configuration lives in `.scopeway/config.json`, reference blueprints in
+`.scopeway/blueprints/`, and agent instructions in `AGENTS.md`. Checks run the
+unittest suite, all three entry-point help commands, and changed-file hygiene.
+Set `PAWNCC` as described below for compiler coverage. Scopeway logs and receipts
+under `.work/` are ignored by Git.
+
 Run `python -m unittest discover -s tests -v`, with `PAWNCC` configured for
 compiler/differential tests. A green run with skips does not demonstrate that
 new output compiles or preserves behavior.

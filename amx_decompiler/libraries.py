@@ -95,6 +95,8 @@ def match_libraries(program, plan, compiler=None, cache=None, timeout=30, max_pr
     pattern = re.compile(r'\b(?:(?:static|stock)\s+)+((?:\w+:\s*)?[\w@]+\s*\([^;{}]*\))\s*\{')
     for origin, filename in sorted(plan.files.items()):
         raw = Path(filename).read_bytes()
+        digest.update(origin.encode('utf-8'))
+        digest.update(len(raw).to_bytes(8, 'little'))
         digest.update(raw)
         text = strip_comments(raw.decode('utf-8-sig', errors='replace'))
         for match in pattern.finditer(text):
@@ -119,7 +121,8 @@ def match_libraries(program, plan, compiler=None, cache=None, timeout=30, max_pr
     cache.mkdir(parents=True, exist_ok=True)
     compiler = Path(compiler).resolve()
     digest.update(str(compiler).encode())
-    digest.update(str(compiler.stat().st_mtime_ns).encode())
+    with compiler.open('rb') as stream:
+        while chunk := stream.read(65536): digest.update(chunk)
     digest.update(repr(plan.headers).encode())
     matches, probes = {}, 0
     deadline = time.monotonic() + 120
@@ -129,10 +132,13 @@ def match_libraries(program, plan, compiler=None, cache=None, timeout=30, max_pr
             probes += 1
             token = hashlib.sha256((digest.hexdigest() + origin + name + str(optimization)).encode()).hexdigest()[:24]
             source, binary = cache / (token + '.pwn'), cache / (token + '.amx')
-            image = None
+            image = reference = None
             if binary.is_file():
-                try: image = load_amx(binary)
+                try:
+                    image = load_amx(binary)
+                    reference = analyze(image, load_debug(image.debug_bytes, len(image.code)), program.includes)
                 except (AMXError, OSError):
+                    image = reference = None
                     result.diagnostics.append(f'{origin}:{name}: invalid cached probe; recompiling')
             if image is None:
                 probe = '\n'.join([f'#include <{h}>' for h in plan.headers]) + '\n'
@@ -142,6 +148,7 @@ def match_libraries(program, plan, compiler=None, cache=None, timeout=30, max_pr
                 command = [str(compiler), str(source.resolve()), '-o' + str(binary.resolve()), '-d2', f'-O{optimization}']
                 command += ['-i' + str(root) for root in program.includes.roots]
                 try:
+                    binary.unlink(missing_ok=True)
                     completed = subprocess.run(command, capture_output=True, text=True, errors='replace', timeout=timeout)
                 except subprocess.TimeoutExpired:
                     result.diagnostics.append(f'{origin}:{name}: compiler probe timed out')
@@ -149,7 +156,9 @@ def match_libraries(program, plan, compiler=None, cache=None, timeout=30, max_pr
                 if completed.returncode or not binary.is_file():
                     result.diagnostics.append(f'{origin}:{name}: standalone include probe did not compile')
                     break
-                try: image = load_amx(binary)
+                try:
+                    image = load_amx(binary)
+                    reference = analyze(image, load_debug(image.debug_bytes, len(image.code)), program.includes)
                 except (AMXError, OSError) as error:
                     result.diagnostics.append(f'{origin}:{name}: unusable compiler probe: {error}')
                     break
@@ -158,7 +167,6 @@ def match_libraries(program, plan, compiler=None, cache=None, timeout=30, max_pr
             # image. Otherwise a replacement could mutate a duplicate global.
             if image.pubvars != plan.public_variables or set(image.pubvars) != set(range(0, len(image.data), 4)):
                 continue
-            reference = analyze(image, load_debug(image.debug_bytes, len(image.code)), program.includes)
             function = next((f for f in reference.functions if f.name == name), None)
             if function is None: continue
             key = fingerprint(reference, function)

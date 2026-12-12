@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 from pathlib import Path
 import os
 import queue
@@ -230,10 +231,10 @@ class RecoveryGUI:
         compiler_text = self.compiler_var.get().strip()
         try:
             timeout = float(self.timeout_var.get().strip())
-            if timeout <= 0:
+            if not math.isfinite(timeout) or timeout <= 0:
                 raise ValueError
         except ValueError:
-            messagebox.showerror('Invalid timeout', 'Timeout must be a positive number of seconds.')
+            messagebox.showerror('Invalid timeout', 'Timeout must be a finite positive number of seconds.')
             return
         libraries = [item.strip() for item in self.library_var.get().split(',') if item.strip()]
         cli_args = build_cli_args(
@@ -264,6 +265,7 @@ class RecoveryGUI:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
+                errors='replace',
                 bufsize=1,
                 creationflags=creationflags,
             )
@@ -279,9 +281,14 @@ class RecoveryGUI:
 
     def _read_process(self, process: subprocess.Popen[str]):
         assert process.stdout is not None
-        for line in process.stdout:
-            self.events.put(('output', line.rstrip()))
-        self.events.put(('done', process.wait()))
+        try:
+            for line in process.stdout:
+                self.events.put(('output', line.rstrip()))
+        except OSError as error:
+            self.events.put(('output', f'Could not read recovery output: {error}'))
+        finally:
+            process.stdout.close()
+            self.events.put(('done', process.wait()))
 
     def _poll_events(self):
         try:

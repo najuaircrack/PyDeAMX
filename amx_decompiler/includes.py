@@ -1,7 +1,15 @@
 """Deterministic include indexing, preserving ABI-relevant argument shapes."""
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 from pathlib import Path
 import re
+
+
+QUOTED_LITERAL = r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\''
+
+
+def mask_literals(source: str) -> str:
+    """Keep offsets and lines while hiding declarations inside quoted text."""
+    return re.sub(QUOTED_LITERAL, lambda match: ''.join('\n' if char == '\n' else ' ' for char in match[0]), source)
 
 
 def strip_comments(source):
@@ -83,8 +91,9 @@ class IncludeIndex:
 def parse_declarations(source, origin='', index=None):
     index = index or IncludeIndex()
     source = strip_comments(source)
+    searchable = mask_literals(source)
     pattern = re.compile(r'\b(native|forward)\s+([^;{}()\n]+)\(')
-    for match in pattern.finditer(source):
+    for match in pattern.finditer(searchable):
         position, start, depth, quote, escape = match.end(), match.end(), 1, None, False
         while position < len(source) and depth:
             char = source[position]
@@ -111,12 +120,15 @@ def parse_declarations(source, origin='', index=None):
         nm = re.fullmatch(r'(?:(\w+):\s*)?(?:\[\d+\]\s*)?([\w@]+)', header)
         if not nm:
             continue
-        parameters, variadic = [], False
-        for number, declaration in enumerate(split_top(source[start:position - 1])):
+        parameters, variadic, valid = [], False, True
+        declarations = split_top(source[start:position - 1]) if source[start:position - 1].strip() else []
+        for number, declaration in enumerate(declarations):
             if not declaration:
-                continue
-            if '...' in declaration:
+                valid = False
+                break
+            if re.fullmatch(r'(?:(?:\w+|\{[\w,\s]+\})\s*:\s*)?\.\.\.', declaration):
                 variadic = True
+                if number != len(declarations) - 1: valid = False
                 continue
             default_split = split_top(declaration, '=')
             decl = default_split[0]
@@ -129,19 +141,22 @@ def parse_declarations(source, origin='', index=None):
             tag = tags[0].strip() if len(tags) > 1 else None
             name = tags[-1].strip()
             if not re.fullmatch(r'[A-Za-z_@][\w@]*', name):
-                continue
+                valid = False
+                break
             parameters.append(Parameter(name, tag, byref, dimensions, is_const, default))
+        if not valid:
+            continue
         proto = Prototype(nm[2] if nm.lastindex == 2 else nm[1], parameters,
                           nm[1] if nm.lastindex == 2 else None, variadic, origin)
         table = index.natives if match[1] == 'native' else index.callbacks
         index.add(table, proto)
-        alias = re.match(r'\s*=\s*([\w@]+)\s*;', source[position:])
+        alias = re.match(r'\s*=\s*([\w@]+)\s*;', searchable[position:])
         if match[1] == 'native' and alias and alias[1] != proto.name:
             index.add(table, Prototype(alias[1], parameters, proto.return_tag, variadic, origin, True))
     # YSI, sscanf and weapon-config generate chained callback publics through
     # `CHAIN_FORWARD:Name(args) = value;`.  Treat those as include-owned
     # callbacks so recovery does not emit a duplicate public wrapper.
-    for match in re.finditer(r'\bCHAIN_FORWARD:\s*([A-Za-z_@][\w@]*)\s*\(([^)]*)\)\s*=\s*[^;]+;', source):
+    for match in re.finditer(r'\bCHAIN_FORWARD:\s*([A-Za-z_@][\w@]*)\s*\(([^)]*)\)\s*=\s*[^;]+;', searchable):
         generated = parse_declarations(f'forward {match[1]}({match[2]});', origin)
         proto = generated.callbacks.get(match[1])
         if proto:
